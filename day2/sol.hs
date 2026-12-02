@@ -33,4 +33,4 @@ main = do
     contents <- readFile filename
     let waypoints = R :  map toCol (takeWhile (`notElem` "\r\n") contents)
     print (solve waypoints 0)
-    print (solve (sortOn (Down . dist (toCol 'r')) waypoints) 0)
+    print (solve (sortOn (Down . dist R) waypoints) 0)
