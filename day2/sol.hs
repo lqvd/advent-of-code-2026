@@ -8,11 +8,6 @@ data Colour = R | O | Y | G | B | V deriving (Eq, Show, Enum, Bounded)
 maxdist :: Int
 maxdist = fromEnum (maxBound :: Colour) + 1
 
-dist :: Colour -> Colour -> Int
-dist from to
-    | from == to = maxdist
-    | otherwise  = (fromEnum to - fromEnum from) `mod` maxdist
-
 toCol :: Char -> Colour
 toCol 'r' = R
 toCol 'o' = O
@@ -22,9 +17,14 @@ toCol 'b' = B
 toCol 'v' = V
 toCol ch  = error ("Unknown colour: " ++ show ch)
 
-solve :: [Colour] -> Int -> Int
-solve (w1:w2:rest) acc = solve (w2:rest) (acc + dist w1 w2)
-solve _            acc = acc
+dist :: Colour -> Colour -> Int
+dist from to
+    | from == to = maxdist
+    | otherwise  = (fromEnum to - fromEnum from) `mod` maxdist
+
+solve :: [Colour] -> Int
+solve (w1:w2:rest) = dist w1 w2 + solve (w2:rest)
+solve _            = 0
 
 main :: IO ()
 main = do
@@ -32,5 +32,5 @@ main = do
     let filename = args !! 0
     contents <- readFile filename
     let waypoints = R :  map toCol (takeWhile (`notElem` "\r\n") contents)
-    print (solve waypoints 0)
-    print (solve (sortOn (Down . dist R) waypoints) 0)
+    print (solve waypoints)
+    print (solve (sortOn (Down . dist R) waypoints))
