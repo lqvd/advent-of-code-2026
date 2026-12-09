@@ -22,14 +22,14 @@ minInstr bc@(b:_) = search [b] [] [b] bc
     where
         search :: Barcode -> Barcode -> Barcode -> Barcode -> Int
         search pr _ _ [] = length pr
-        search _ dpr [] bbs' = search dpr [] dpr bbs'
-        search pr dpr (a':ac') (In:bs') = search pr (dpr ++ [a']) ac' bs'
-        search pr dpr (In:ac') (b':bs') = search pr (dpr ++ [b']) ac' bs'
+        search _ dpr [] bbs' = search rpd [] rpd bbs'
+            where rpd = reverse dpr
+        search pr dpr (a':ac') (In:bs') = search pr (a':dpr) ac' bs'
+        search pr dpr (In:ac') (b':bs') = search pr (b':dpr) ac' bs'
         search pr dpr (a':ac') (b':bs')
-            | a' == b'  = search pr dpr' ac' bs'
+            | a' == b'  = search pr (b':dpr) ac' bs'
             | otherwise = search pr' [] pr' bc
             where
-                dpr' = dpr ++ [b']
                 pr'  = take (length pr + 1) bc
 
 stripLeading :: Barcode -> Barcode
